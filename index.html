@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OYSHI // ARCHITECT</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://unpkg.com/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@200;400;700&family=JetBrains+Mono&display=swap');
+
+        :root {
+            --neon: #ccff00;
+            --bg: #050505;
+            --surface: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        .font-futo { font-family: 'Syncopate', sans-serif; text-transform: uppercase; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Loader */
+        #loader {
+            position: fixed; inset: 0; z-index: 999; background: black;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Reactive Cursor */
+        #cursor-dot { width: 8px; height: 8px; background: var(--neon); position: fixed; border-radius: 50%; pointer-events: none; z-index: 1000; }
+        #cursor-ring { width: 40px; height: 40px; border: 1px solid var(--neon); position: fixed; border-radius: 50%; pointer-events: none; z-index: 1000; }
+
+        /* Navigation Glass */
+        .glass-nav { background: rgba(10, 10, 10, 0.7); backdrop-filter: blur(20px); border: 1px solid var(--border); }
+
+        /* Terminal Overlay */
+        #terminal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 500; display: none; padding: 10% 15%;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .terminal-input { background: transparent; border: none; outline: none; color: var(--neon); width: 100%; font-size: 1.5rem; }
+
+        /* Scanline Animation */
+        .scanline { width: 100%; height: 2px; background: rgba(204, 255, 0, 0.05); position: fixed; top: 0; z-index: 50; pointer-events: none; animation: scan 8s linear infinite; }
+        @keyframes scan { from { top: 0; } to { top: 100%; } }
+
+        .mask-text { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+        .reveal-up { transform: translateY(100%); opacity: 0; }
+        
+        /* Skills Hover Glow */
+        .skill-card:hover { box-shadow: 0 0 30px rgba(204, 255, 0, 0.1); }
+        /* Footer Essential Styles */
+.footer { 
+    position: relative; 
+    padding: 100px 8% 40px; 
+    background: #050505; 
+    overflow: hidden; 
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.footer-bg-text { 
+    position: absolute; 
+    bottom: -20px; 
+    left: 50%; 
+    transform: translateX(-50%);
+    font-size: 20vw; 
+    font-family: 'Syncopate'; 
+    font-weight: 900; 
+    color: rgba(255,255,255,0.03); 
+    pointer-events: none;
+}
+
+.footer-content { position: relative; z-index: 10; }
+
+.footer-top { 
+    display: flex; 
+    justify-content: space-between; 
+    flex-wrap: wrap; 
+    gap: 50px; 
+    margin-bottom: 80px;
+}
+
+.inquiry-badge { 
+    padding: 6px 15px; 
+    border: 1px solid #ccff00; 
+    color: #ccff00; 
+    border-radius: 20px; 
+    font-size: 12px; 
+}
+
+.footer h3 { font-size: 3.5rem; margin-top: 20px; font-family: 'Syncopate'; }
+.footer h3 span { color: #ccff00; }
+
+.footer-links { display: flex; gap: 80px; }
+.footer-links h4 { color: #ccff00; font-family: 'Syncopate'; font-size: 12px; margin-bottom: 20px; }
+.footer-links ul li { opacity: 0.6; margin-bottom: 10px; transition: 0.3s; }
+.footer-links ul li:hover { opacity: 1; color: #ccff00; }
+
+.footer-bottom { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding-top: 40px; 
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.fk-circle { 
+    width: 45px; height: 45px; border: 1px solid #ccff00; border-radius: 50%;
+    display: flex; items-center; justify-content: center; color: #ccff00; font-weight: bold;
+}
+
+.top-btn { 
+    width: 50px; height: 50px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center; transition: 0.3s;
+}
+.top-btn:hover { background: #ccff00; color: #000; }
+    </style>
+</head>
+<body>
+
+<div id="loader" class="flex-col gap-4">
+    <div class="h-[1px] w-40 bg-white/10 overflow-hidden"><div id="loader-bar" class="h-full bg-[--neon] w-0"></div></div>
+    <span class="font-mono text-[10px] tracking-[0.5em] text-[--neon]">OYSHI_OS_INIT</span>
+</div>
+
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
+<div class="scanline"></div>
+
+<nav class="fixed top-8 left-1/2 -translate-x-1/2 z-[100] opacity-0" id="main-nav">
+    <div class="glass-nav px-8 py-4 rounded-full flex items-center gap-12">
+        <div class="font-futo font-bold text-xs">OYSHI<span class="text-[--neon]">.</span></div>
+        <ul class="flex gap-8 text-[9px] font-bold uppercase tracking-[0.3em]">
+            <li><a href="#home" class="hover:text-[--neon] transition-colors">Start</a></li>
+            <li><a href="#about" class="hover:text-[--neon] transition-colors">Vision</a></li>
+            <li><a href="#works" class="hover:text-[--neon] transition-colors">Nexus</a></li>
+            <li><button onclick="toggleTerminal()" class="text-[--neon] opacity-50 hover:opacity-100">[TERMINAL]</button></li>
+        </ul>
+    </div>
+</nav>
+
+<div id="terminal-overlay">
+    <div class="text-[--neon] mb-8 font-mono">
+        <p>> OYSHI_OS TERMINAL [Version 2.0.26]</p>
+        <p>> TYPE 'HELP' FOR COMMANDS OR 'EXIT' TO CLOSE</p>
+    </div>
+    <div class="flex gap-4 items-center">
+        <span class="text-[--neon] font-mono">OYSHI_GUEST@ROOT:~$</span>
+        <input type="text" id="terminal-input" class="terminal-input" autofocus>
+    </div>
+    <div id="terminal-results" class="mt-8 text-white/40 font-mono text-sm"></div>
+</div>
+
+<section id="home" class="min-h-screen flex flex-col justify-center px-[8%] relative">
+    <div class="absolute top-40 right-[8%] hidden lg:block font-mono text-[9px] space-y-4 opacity-0 hero-reveal" id="system-status">
+        <div class="glass-nav p-6 rounded-xl border-l-2 border-[--neon]">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[--neon] opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-[--neon]"></span>
+                </span>
+                <span class="tracking-[0.3em]">SYSTEM: ACTIVE</span>
+            </div>
+            <div class="space-y-1 opacity-50">
+                <p id="dhaka-time">TIME: 03:00:00 GMT+6</p>
+                <p>LAT: 23.81° N | LON: 90.41° E</p>
+                <p>CORES_ENGAGED: MERN_V8</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="relative z-10">
+        <div class="mask-text mb-4">
+            <span class="hero-reveal reveal-up inline-block font-mono text-[10px] tracking-[0.6em] text-[--neon]">INITIALIZING_IDENTITY_PROTOCOL</span>
+        </div>
+        <h1 class="font-futo text-6xl md:text-[10vw] leading-[0.8] font-black tracking-tighter">
+            <div class="mask-text"><span class="hero-reveal reveal-up inline-block">FAHMIDA</span></div>
+            <div class="mask-text text-transparent" style="-webkit-text-stroke: 1px white; opacity: 0.3;">
+                <span class="hero-reveal reveal-up inline-block">OYSHI</span>
+            </div>
+        </h1>
+        <div class="mt-12 flex gap-12 items-end hero-reveal opacity-0">
+            <p class="max-w-md text-sm font-light leading-relaxed opacity-50">Engineering high-fidelity MERN ecosystems with cinematic precision.</p>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="py-40 px-[8%] grid lg:grid-cols-2 gap-24 items-center border-t border-white/5">
+    <div class="relative group" id="about-img-wrap">
+        <div class="relative rounded-2xl overflow-hidden glass-nav p-2 rotate-2 hover:rotate-0 transition-all duration-700">
+            <img src="./img/MEITU_20250924_001616501 1.jpg" class="w-full grayscale hover:grayscale-0 transition-all duration-1000" alt="Identity">
+        </div>
+    </div>
+    <div class="space-y-10 reveal-on-scroll">
+        <h2 class="font-futo text-[--neon] text-xs tracking-[0.5em]">// DATA_LOG</h2>
+        <h3 class="text-4xl md:text-7xl font-bold leading-[0.9]">Architecting the <span class="italic text-[--neon]">Future.</span></h3>
+        <p class="text-xl text-white/50 leading-relaxed">Currently perfecting the MERN Stack at Dhaka Mohila Polytechnic Institute. I transform complex backend logic into fluid, high-contrast visual experiences.</p>
+        <div class="grid grid-cols-2 gap-6">
+            <div class="p-6 border border-white/10 rounded-2xl"><h4 class="font-mono text-[--neon] text-[10px] mb-2">STATUS</h4><p class="text-xs uppercase opacity-40">Active Learner</p></div>
+            <div class="p-6 border border-white/10 rounded-2xl"><h4 class="font-mono text-[--neon] text-[10px] mb-2">LOCATION</h4><p class="text-xs uppercase opacity-40">Dhaka, BD</p></div>
+        </div>
+    </div>
+</section>
+
+<section id="stack" class="py-40 px-[8%] relative">
+    <div class="mb-32 flex flex-col md:flex-row justify-between items-end border-b border-white/5 pb-12">
+        <h2 class="font-futo text-4xl">CORE_STACK</h2>
+        <span class="font-mono text-[10px] opacity-30 text-[--neon]">ENERGY_MODULES_04</span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8" id="skills-grid">
+        <div class="skill-card p-10 glass-nav rounded-[2rem] border border-white/5 text-center group">
+            <i data-lucide="database" class="w-8 h-8 mx-auto mb-6 text-[--neon]"></i>
+            <h4 class="font-futo text-sm mb-4">MongoDB</h4>
+            <div class="h-[2px] bg-white/10 w-full rounded-full"><div class="h-full bg-[--neon] w-[90%]"></div></div>
+        </div>
+        <div class="skill-card p-10 glass-nav rounded-[2rem] border border-white/5 text-center group">
+            <i data-lucide="layers" class="w-8 h-8 mx-auto mb-6 text-[--neon]"></i>
+            <h4 class="font-futo text-sm mb-4">Express</h4>
+            <div class="h-[2px] bg-white/10 w-full rounded-full"><div class="h-full bg-[--neon] w-[85%]"></div></div>
+        </div>
+        <div class="skill-card p-10 glass-nav rounded-[2rem] border border-white/5 text-center group">
+            <i data-lucide="atom" class="w-8 h-8 mx-auto mb-6 text-[--neon]"></i>
+            <h4 class="font-futo text-sm mb-4">React</h4>
+            <div class="h-[2px] bg-white/10 w-full rounded-full"><div class="h-full bg-[--neon] w-[95%]"></div></div>
+        </div>
+        <div class="skill-card p-10 glass-nav rounded-[2rem] border border-white/5 text-center group">
+            <i data-lucide="server" class="w-8 h-8 mx-auto mb-6 text-[--neon]"></i>
+            <h4 class="font-futo text-sm mb-4">Node.js</h4>
+            <div class="h-[2px] bg-white/10 w-full rounded-full"><div class="h-full bg-[--neon] w-[88%]"></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="works" class="py-40 px-[8%]">
+    <div class="grid md:grid-cols-2 gap-24">
+        <div class="project-card group" onclick="window.open('https://fahmidaoyshi.github.io/Hockey/', '_blank')">
+            <div class="aspect-video glass-nav rounded-3xl overflow-hidden mb-8 border border-white/5">
+                <img src="./img/hockey.jpg" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+            </div>
+            <h4 class="font-futo text-2xl">Hockey Club</h4>
+        </div>
+        <div class="project-card group md:mt-40" onclick="window.open('https://fahmidaoyshi.github.io/SoulSync-Fitness/', '_blank')">
+            <div class="aspect-video glass-nav rounded-3xl overflow-hidden mb-8 border border-white/5">
+                <img src="./img/soulsynccc.webp" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700">
+            </div>
+            <h4 class="font-futo text-2xl">SoulSync</h4>
+        </div>
+    </div>
+</section>
+
+<footer id="contact" class="footer">
+        <div class="footer-bg-text">OYSHI</div>
+        <div class="footer-content">
+            <div class="footer-top">
+                <div class="footer-cta">
+                    <span class="inquiry-badge">👋 Project Inquiry</span>
+                    <h3>Ready to <br> start your <span>journey?</span></h3>
+                    <p>Feel free to consult with me on <a href="https://linkedin.com/in/fahmida-khan-oyshi-a006a4345" target="_blank">LinkedIn</a> or <a href="mailto:fahmidaoyshi77@gmail.com">Gmail</a>.</p>
+                </div>
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h4>Index</h4>
+                        <ul>
+                            <li><a href="#home">Home</a></li>
+                            <li><a href="#about">Vision</a></li>
+                            <li><a href="#skills">Stack</a></li>
+                            <li><a href="#works">Works</a></li>
+                        </ul>
+                    </div>
+                    <div class="link-group">
+                        <h4>Socials</h4>
+                        <ul>
+                            <li><a href="https://github.com/fahmidaoyshi">Github</a></li>
+                            <li><a href="https://linkedin.com/in/fahmida-khan-oyshi-a006a4345">LinkedIn</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="copy-box">
+                    <div class="fk-circle">FK</div>
+                    <p>© 2026 // Fahmida Khan Oyshi</p>
+                </div>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="top-btn">
+                    <i data-lucide="arrow-up"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+<script src="script.js"></script>
+</body>
+</html>
